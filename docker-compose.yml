@@ -1,0 +1,23 @@
+services:
+  vulnerable-app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+    volumes:
+      - db-data:/app/data
+
+  exploit:
+    build: .
+    depends_on:
+      vulnerable-app:
+        condition: service_started
+    entrypoint: ["python", "exploit.py", "--base-url", "http://vulnerable-app:5000"]
+    volumes:
+      - ./exploit.py:/app/exploit.py:ro
+    profiles:
+      - exploit
+
+volumes:
+  db-data:
